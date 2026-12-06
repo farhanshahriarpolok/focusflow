@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" fill="none">
+  <rect width="192" height="192" rx="40" fill="#0f172a" />
+  <circle cx="96" cy="96" r="64" stroke="#1e293b" stroke-width="12" />
+  <circle
+    cx="96"
+    cy="96"
+    r="64"
+    stroke="#6366f1"
+    stroke-width="12"
+    stroke-linecap="round"
+    stroke-dasharray="302 100"
+    transform="rotate(-90 96 96)"
+  />
+  <line x1="96" y1="96" x2="96" y2="54" stroke="#f1f5f9" stroke-width="8" stroke-linecap="round" />
+  <line x1="96" y1="96" x2="124" y2="112" stroke="#a5b4fc" stroke-width="8" stroke-linecap="round" />
+  <circle cx="96" cy="96" r="7" fill="#6366f1" />
+</svg>
