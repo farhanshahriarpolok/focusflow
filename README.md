@@ -1,32 +1,28 @@
-# React + TypeScript + Vite
+# FocusFlow
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A minimalist, dark-themed Pomodoro timer Progressive Web App (PWA) built with React, TypeScript, Vite, and Tailwind CSS.
 
-Currently, two official plugins are available:
+**Live Demo:** [https://focusflow.vercel.app](https://focusflow.vercel.app)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+> **Deployment:** FocusFlow is deployed on **Vercel** at the root domain (`/`), using [`vercel.json`](./vercel.json) for SPA routing rewrites.
 
-## React Compiler
+## Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Pomodoro Timer Engine**: 25-minute Focus, 5-minute Short Break, and 15-minute Long Break with a smooth animated SVG progress ring and `Space` keyboard shortcut for Start/Pause.
+- **Classic 4-Session Cycle**: Automatically transitions to a Long Break after 4 completed focus sessions, tracked via cycle progress dots.
+- **Local Persistence & Stats**: Saves completed sessions in `localStorage`, tracks today's focus count and daily streak in local time, and renders a custom 7-day SVG focus bar chart.
+- **Polish & PWA**: Web Audio API two-tone completion chime, dynamic tab title countdown, auto-dismissing completion toast, and installable offline PWA manifest with SVG icons.
 
-## Expanding the Oxlint configuration
+## Development
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Production Build
+
+```bash
+npm run build
+npm run preview
+```
