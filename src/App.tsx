@@ -1,12 +1,24 @@
 import { useCallback, useEffect } from 'react';
 import { Timer } from './components/Timer';
+import { useStats } from './hooks/useStats';
 import { MODE_DURATIONS, useTimer } from './hooks/useTimer';
+import { saveSession } from './lib/storage';
 import type { Session } from './types';
 
 export default function App() {
-  const handleSessionComplete = useCallback((session: Session) => {
-    console.log('Session completed:', session);
-  }, []);
+  const { todayFocusCount, streak, weeklyData, refreshStats } = useStats();
+
+  const handleSessionComplete = useCallback(
+    (session: Session) => {
+      saveSession(session);
+      refreshStats();
+    },
+    [refreshStats],
+  );
+
+  useEffect(() => {
+    console.log('FocusFlow stats:', { todayFocusCount, streak, weeklyData });
+  }, [todayFocusCount, streak, weeklyData]);
 
   const {
     mode,
