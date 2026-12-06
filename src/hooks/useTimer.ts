@@ -1,13 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { DEFAULT_SETTINGS, type Settings } from './useSettings';
 import type { Session, SessionType, TimerMode } from '../types';
 
-export const MODE_DURATIONS: Record<TimerMode, number> = {
-  focus: 1500,
-  shortBreak: 300,
-  longBreak: 900,
-};
-
 export const FOCUS_SESSIONS_PER_CYCLE = 4;
+
+function getDurationSeconds(mode: TimerMode, settings: Settings): number {
+  return settings[mode] * 60;
+}
 
 function formatTime(totalSeconds: number): string {
   const safeSeconds = Math.max(0, Math.floor(totalSeconds));
@@ -16,7 +15,7 @@ function formatTime(totalSeconds: number): string {
   return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 }
 
-function createSession(type: SessionType): Session {
+function createSession(type: SessionType, durationSeconds: number): Session {
   const id =
     typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
       ? crypto.randomUUID()
@@ -25,18 +24,24 @@ function createSession(type: SessionType): Session {
   return {
     id,
     type,
-    duration: MODE_DURATIONS[type],
+    duration: durationSeconds,
     completedAt: Date.now(),
   };
 }
 
 export type UseTimerOptions = {
+  settings?: Settings;
   onSessionComplete?: (s: Session) => void;
 };
 
-export function useTimer({ onSessionComplete }: UseTimerOptions = {}) {
+export function useTimer({
+  settings = DEFAULT_SETTINGS,
+  onSessionComplete,
+}: UseTimerOptions = {}) {
   const [mode, setMode] = useState<TimerMode>('focus');
-  const [secondsLeft, setSecondsLeft] = useState<number>(MODE_DURATIONS.focus);
+  const [secondsLeft, setSecondsLeft] = useState<number>(() =>
+    getDurationSeconds('focus', settings),
+  );
   const [isRunning, setIsRunning] = useState<boolean>(false);
   const [focusSessionCount, setFocusSessionCount] = useState<number>(0);
 
@@ -45,13 +50,16 @@ export function useTimer({ onSessionComplete }: UseTimerOptions = {}) {
   const secondsLeftRef = useRef<number>(secondsLeft);
   const isRunningRef = useRef<boolean>(isRunning);
   const focusSessionCountRef = useRef<number>(focusSessionCount);
+  const settingsRef = useRef<Settings>(settings);
   const onSessionCompleteRef = useRef(onSessionComplete);
+  const hasMountedRef = useRef(false);
 
   onSessionCompleteRef.current = onSessionComplete;
   modeRef.current = mode;
   secondsLeftRef.current = secondsLeft;
   isRunningRef.current = isRunning;
   focusSessionCountRef.current = focusSessionCount;
+  settingsRef.current = settings;
 
   const clearTimer = useCallback(() => {
     if (intervalRef.current !== null) {
@@ -74,14 +82,18 @@ export function useTimer({ onSessionComplete }: UseTimerOptions = {}) {
     setIsRunning(false);
   }, [clearTimer]);
 
-  const reset = useCallback(() => {
-    clearTimer();
-    isRunningRef.current = false;
-    setIsRunning(false);
-    const fullDuration = MODE_DURATIONS[modeRef.current];
-    secondsLeftRef.current = fullDuration;
-    setSecondsLeft(fullDuration);
-  }, [clearTimer]);
+  const reset = useCallback(
+    (overrideSettings?: Settings) => {
+      clearTimer();
+      isRunningRef.current = false;
+      setIsRunning(false);
+      const activeSettings = overrideSettings ?? settingsRef.current;
+      const fullDuration = getDurationSeconds(modeRef.current, activeSettings);
+      secondsLeftRef.current = fullDuration;
+      setSecondsLeft(fullDuration);
+    },
+    [clearTimer],
+  );
 
   const skip = useCallback(() => {
     clearTimer();
@@ -89,17 +101,29 @@ export function useTimer({ onSessionComplete }: UseTimerOptions = {}) {
     setIsRunning(false);
 
     const currentMode = modeRef.current;
+    const currentSettings = settingsRef.current;
     if (currentMode === 'focus') {
-      onSessionCompleteRef.current?.(createSession('focus'));
+      onSessionCompleteRef.current?.(
+        createSession('focus', getDurationSeconds('focus', currentSettings)),
+      );
     }
 
-    const nextMode: TimerMode = currentMode === 'focus' ? 'shortBreak' : 'focus';
-    const nextDuration = MODE_DURATIONS[nextMode];
+    const nextMode: TimerMode =
+      currentMode === 'focus' ? 'shortBreak' : 'focus';
+    const nextDuration = getDurationSeconds(nextMode, currentSettings);
     modeRef.current = nextMode;
     secondsLeftRef.current = nextDuration;
     setMode(nextMode);
     setSecondsLeft(nextDuration);
   }, [clearTimer]);
+
+  useEffect(() => {
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
+      return;
+    }
+    reset(settings);
+  }, [settings.focus, settings.shortBreak, settings.longBreak, reset]);
 
   useEffect(() => {
     if (!isRunning || secondsLeftRef.current <= 0) {
@@ -115,6 +139,7 @@ export function useTimer({ onSessionComplete }: UseTimerOptions = {}) {
         setIsRunning(false);
 
         const completedMode = modeRef.current;
+        const currentSettings = settingsRef.current;
         let nextMode: TimerMode;
 
         if (completedMode === 'focus') {
@@ -132,13 +157,18 @@ export function useTimer({ onSessionComplete }: UseTimerOptions = {}) {
           nextMode = 'focus';
         }
 
-        const nextDuration = MODE_DURATIONS[nextMode];
+        const nextDuration = getDurationSeconds(nextMode, currentSettings);
         modeRef.current = nextMode;
         secondsLeftRef.current = nextDuration;
         setMode(nextMode);
         setSecondsLeft(nextDuration);
 
-        onSessionCompleteRef.current?.(createSession(completedMode));
+        onSessionCompleteRef.current?.(
+          createSession(
+            completedMode,
+            getDurationSeconds(completedMode, currentSettings),
+          ),
+        );
         return;
       }
 
@@ -152,6 +182,7 @@ export function useTimer({ onSessionComplete }: UseTimerOptions = {}) {
   return {
     mode,
     secondsLeft,
+    totalSeconds: getDurationSeconds(mode, settings),
     isRunning,
     focusSessionCount,
     start,
