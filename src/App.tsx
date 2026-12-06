@@ -1,5 +1,7 @@
 import { useCallback, useEffect } from 'react';
+import { StatsBar } from './components/StatsBar';
 import { Timer } from './components/Timer';
+import { WeeklyChart } from './components/WeeklyChart';
 import { useStats } from './hooks/useStats';
 import { MODE_DURATIONS, useTimer } from './hooks/useTimer';
 import { saveSession } from './lib/storage';
@@ -15,10 +17,6 @@ export default function App() {
     },
     [refreshStats],
   );
-
-  useEffect(() => {
-    console.log('FocusFlow stats:', { todayFocusCount, streak, weeklyData });
-  }, [todayFocusCount, streak, weeklyData]);
 
   const {
     mode,
@@ -82,6 +80,10 @@ export default function App() {
         onSkip={skip}
         totalSeconds={MODE_DURATIONS[mode]}
       />
+      <div className="mt-8 flex w-full max-w-sm flex-col gap-6">
+        <StatsBar todayFocusCount={todayFocusCount} streak={streak} />
+        <WeeklyChart weeklyData={weeklyData} />
+      </div>
     </main>
   );
 }
