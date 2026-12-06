@@ -1,7 +1,73 @@
+import { useCallback, useEffect } from 'react';
+import { Timer } from './components/Timer';
+import { MODE_DURATIONS, useTimer } from './hooks/useTimer';
+import type { Session } from './types';
+
 export default function App() {
+  const handleSessionComplete = useCallback((session: Session) => {
+    console.log('Session completed:', session);
+  }, []);
+
+  const {
+    mode,
+    secondsLeft,
+    isRunning,
+    start,
+    pause,
+    reset,
+    skip,
+    formattedTime,
+  } = useTimer({ onSessionComplete: handleSessionComplete });
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.code !== 'Space' && event.key !== ' ') {
+        return;
+      }
+
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+      if (event.repeat) {
+        return;
+      }
+
+      if (isRunning) {
+        pause();
+      } else {
+        start();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isRunning, pause, start]);
+
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-950 text-slate-100">
-      <h1 className="text-4xl font-bold tracking-tight">FocusFlow</h1>
+    <main className="min-h-screen flex flex-col items-center justify-center gap-8 p-6">
+      <h1 className="text-sm uppercase tracking-widest text-slate-400">
+        FocusFlow
+      </h1>
+      <Timer
+        mode={mode}
+        secondsLeft={secondsLeft}
+        formattedTime={formattedTime}
+        isRunning={isRunning}
+        onStart={start}
+        onPause={pause}
+        onReset={reset}
+        onSkip={skip}
+        totalSeconds={MODE_DURATIONS[mode]}
+      />
     </main>
-  )
+  );
 }
