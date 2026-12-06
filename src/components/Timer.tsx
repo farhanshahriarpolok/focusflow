@@ -1,3 +1,4 @@
+import { FOCUS_SESSIONS_PER_CYCLE } from '../hooks/useTimer';
 import type { TimerMode } from '../types';
 
 export type TimerProps = {
@@ -5,6 +6,7 @@ export type TimerProps = {
   secondsLeft: number;
   formattedTime: string;
   isRunning: boolean;
+  focusSessionCount: number;
   onStart: () => void;
   onPause: () => void;
   onReset: () => void;
@@ -40,6 +42,7 @@ export function Timer({
   secondsLeft,
   formattedTime,
   isRunning,
+  focusSessionCount,
   onStart,
   onPause,
   onReset,
@@ -52,10 +55,16 @@ export function Timer({
       : 0;
   const strokeDashoffset = CIRCUMFERENCE * (1 - progress);
 
+  const filledDots =
+    mode === 'longBreak'
+      ? FOCUS_SESSIONS_PER_CYCLE
+      : Math.min(FOCUS_SESSIONS_PER_CYCLE, Math.max(0, focusSessionCount));
+  const sessionsRemaining = FOCUS_SESSIONS_PER_CYCLE - filledDots;
+
   return (
     <section
       aria-label="Pomodoro timer"
-      className="flex flex-col items-center gap-8"
+      className="flex flex-col items-center gap-6"
     >
       <div className="relative flex h-[220px] w-[220px] items-center justify-center md:h-[280px] md:w-[280px]">
         <svg
@@ -106,6 +115,34 @@ export function Timer({
             <span>{isRunning ? 'running' : 'paused'}</span>
           </div>
         </div>
+      </div>
+
+      <div
+        className="flex flex-col items-center gap-2"
+        role="group"
+        aria-label={`Cycle progress: ${filledDots} of ${FOCUS_SESSIONS_PER_CYCLE} focus sessions completed`}
+      >
+        <div className="flex items-center gap-2.5" data-testid="cycle-dots">
+          {Array.from({ length: FOCUS_SESSIONS_PER_CYCLE }, (_, index) => {
+            const isFilled = index < filledDots;
+            return (
+              <span
+                key={index}
+                data-filled={isFilled ? 'true' : 'false'}
+                className={`h-2.5 w-2.5 rounded-full transition-colors duration-300 ${
+                  isFilled ? 'bg-indigo-500' : 'bg-slate-800 ring-1 ring-slate-700'
+                }`}
+              />
+            );
+          })}
+        </div>
+        <p className="text-xs text-slate-400">
+          {sessionsRemaining === 0
+            ? 'Cycle complete — enjoy your long break'
+            : `Long break after ${sessionsRemaining} more focus ${
+                sessionsRemaining === 1 ? 'session' : 'sessions'
+              }`}
+        </p>
       </div>
 
       <div className="flex items-center justify-center gap-3">

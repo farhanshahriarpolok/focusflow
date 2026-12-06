@@ -12,6 +12,7 @@ export default function App() {
     mode,
     secondsLeft,
     isRunning,
+    focusSessionCount,
     start,
     pause,
     reset,
@@ -62,6 +63,7 @@ export default function App() {
         secondsLeft={secondsLeft}
         formattedTime={formattedTime}
         isRunning={isRunning}
+        focusSessionCount={focusSessionCount}
         onStart={start}
         onPause={pause}
         onReset={reset}
