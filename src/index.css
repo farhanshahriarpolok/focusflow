@@ -3,13 +3,23 @@
 @tailwind utilities;
 
 body {
-  @apply bg-slate-950 text-slate-100 antialiased selection:bg-indigo-500/30 selection:text-indigo-200;
-  background-color: #020617;
+  @apply antialiased transition-colors duration-300 selection:bg-indigo-500/20 selection:text-indigo-700 dark:selection:bg-indigo-500/30 dark:selection:text-indigo-200;
+  min-height: 100vh;
+}
+
+.app-glow {
+  background-image: radial-gradient(
+    circle at 50% 0%,
+    rgba(99, 102, 241, 0.14) 0%,
+    transparent 55%
+  );
+  background-repeat: no-repeat;
+}
+
+.dark .app-glow {
   background-image: radial-gradient(
     circle at 50% 0%,
     rgba(99, 102, 241, 0.16) 0%,
     transparent 55%
   );
-  background-repeat: no-repeat;
-  min-height: 100vh;
 }

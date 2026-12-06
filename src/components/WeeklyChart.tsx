@@ -33,7 +33,7 @@ export function WeeklyChart({ weeklyData }: WeeklyChartProps) {
         data-testid="weekly-chart"
       >
         <p
-          className="rounded-2xl border border-slate-800/80 bg-slate-900/50 px-6 py-10 text-center text-sm text-slate-400 shadow-xl backdrop-blur-md"
+          className="rounded-2xl border border-slate-200 bg-white/70 px-6 py-10 text-center text-sm text-slate-500 shadow-lg shadow-slate-900/5 backdrop-blur-md transition-colors duration-300 dark:border-slate-800/80 dark:bg-slate-900/50 dark:text-slate-400 dark:shadow-xl"
           data-testid="weekly-chart-empty"
         >
           No sessions yet — start focusing!
@@ -52,9 +52,9 @@ export function WeeklyChart({ weeklyData }: WeeklyChartProps) {
       className="mx-auto w-full max-w-md pt-2"
       data-testid="weekly-chart"
     >
-      <div className="rounded-2xl border border-slate-800/80 bg-slate-900/50 p-5 shadow-xl backdrop-blur-md">
+      <div className="rounded-2xl border border-slate-200 bg-white/70 p-5 shadow-lg shadow-slate-900/5 backdrop-blur-md transition-colors duration-300 dark:border-slate-800/80 dark:bg-slate-900/50 dark:shadow-xl">
         <div className="mb-4 flex items-center justify-between">
-          <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
+          <p className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
             Last 7 Days
           </p>
           <span className="text-[11px] font-medium text-slate-500">
@@ -85,7 +85,7 @@ export function WeeklyChart({ weeklyData }: WeeklyChartProps) {
             y1={baselineY}
             x2={svgWidth - 4}
             y2={baselineY}
-            className="stroke-white/10"
+            className="stroke-slate-200 transition-colors duration-300 dark:stroke-white/10"
             strokeWidth={1}
           />
           {weeklyData.map((point, index) => {
@@ -117,8 +117,8 @@ export function WeeklyChart({ weeklyData }: WeeklyChartProps) {
                   fill={isToday ? 'url(#weekly-bar-today)' : undefined}
                   className={`transition-all duration-300 ${
                     isToday
-                      ? 'drop-shadow-[0_0_10px_rgba(99,102,241,0.55)]'
-                      : 'fill-slate-800'
+                      ? 'drop-shadow-[0_0_10px_rgba(99,102,241,0.45)]'
+                      : 'fill-slate-200 dark:fill-slate-800'
                   }`}
                 />
                 {point.minutes > 0 && (
@@ -127,7 +127,9 @@ export function WeeklyChart({ weeklyData }: WeeklyChartProps) {
                     y={y - 7}
                     textAnchor="middle"
                     className={`text-[11px] font-medium tabular-nums ${
-                      isToday ? 'fill-indigo-300' : 'fill-slate-400'
+                      isToday
+                        ? 'fill-indigo-600 dark:fill-indigo-300'
+                        : 'fill-slate-500 dark:fill-slate-400'
                     }`}
                   >
                     {point.minutes}m
@@ -138,7 +140,9 @@ export function WeeklyChart({ weeklyData }: WeeklyChartProps) {
                   y={baselineY + 19}
                   textAnchor="middle"
                   className={`text-xs font-medium ${
-                    isToday ? 'fill-slate-200' : 'fill-slate-500'
+                    isToday
+                      ? 'fill-slate-900 font-semibold dark:fill-slate-200'
+                      : 'fill-slate-500'
                   }`}
                 >
                   {dayLabel}
