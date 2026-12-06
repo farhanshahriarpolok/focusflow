@@ -20,21 +20,27 @@ const MODE_LABELS: Record<TimerMode, string> = {
   longBreak: 'Long Break',
 };
 
-const MODE_RING_STROKE: Record<TimerMode, string> = {
-  focus: 'stroke-indigo-500',
-  shortBreak: 'stroke-emerald-500',
-  longBreak: 'stroke-amber-500',
+const MODE_GRADIENT_ID: Record<TimerMode, string> = {
+  focus: 'timer-ring-focus',
+  shortBreak: 'timer-ring-short',
+  longBreak: 'timer-ring-long',
+};
+
+const MODE_RING_GLOW: Record<TimerMode, string> = {
+  focus: 'drop-shadow-[0_0_15px_rgba(99,102,241,0.4)]',
+  shortBreak: 'drop-shadow-[0_0_15px_rgba(16,185,129,0.4)]',
+  longBreak: 'drop-shadow-[0_0_15px_rgba(245,158,11,0.4)]',
 };
 
 const MODE_DOT_COLOR: Record<TimerMode, string> = {
-  focus: 'bg-indigo-500',
-  shortBreak: 'bg-emerald-500',
-  longBreak: 'bg-amber-500',
+  focus: 'bg-indigo-400 shadow-[0_0_8px_rgba(99,102,241,0.85)]',
+  shortBreak: 'bg-emerald-400 shadow-[0_0_8px_rgba(16,185,129,0.85)]',
+  longBreak: 'bg-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.85)]',
 };
 
 const VIEWBOX_SIZE = 280;
 const STROKE_WIDTH = 10;
-const RADIUS = (VIEWBOX_SIZE - STROKE_WIDTH) / 2 - 4;
+const RADIUS = (VIEWBOX_SIZE - STROKE_WIDTH) / 2 - 6;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
 export function Timer({
@@ -64,48 +70,82 @@ export function Timer({
   return (
     <section
       aria-label="Pomodoro timer"
-      className="flex flex-col items-center gap-6"
+      className="flex flex-col items-center gap-7"
     >
-      <div className="relative flex h-[220px] w-[220px] items-center justify-center md:h-[280px] md:w-[280px]">
+      <div className="relative flex h-[228px] w-[228px] items-center justify-center rounded-full bg-slate-950/60 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06),0_20px_50px_-15px_rgba(2,6,23,0.9)] backdrop-blur-sm md:h-[288px] md:w-[288px]">
         <svg
           viewBox={`0 0 ${VIEWBOX_SIZE} ${VIEWBOX_SIZE}`}
-          className="h-full w-full -rotate-90"
+          className="h-full w-full -rotate-90 overflow-visible"
           aria-hidden="true"
         >
+          <defs>
+            <linearGradient
+              id="timer-ring-focus"
+              x1="0%"
+              y1="0%"
+              x2="100%"
+              y2="100%"
+            >
+              <stop offset="0%" stopColor="#6366f1" />
+              <stop offset="100%" stopColor="#8b5cf6" />
+            </linearGradient>
+            <linearGradient
+              id="timer-ring-short"
+              x1="0%"
+              y1="0%"
+              x2="100%"
+              y2="100%"
+            >
+              <stop offset="0%" stopColor="#34d399" />
+              <stop offset="100%" stopColor="#14b8a6" />
+            </linearGradient>
+            <linearGradient
+              id="timer-ring-long"
+              x1="0%"
+              y1="0%"
+              x2="100%"
+              y2="100%"
+            >
+              <stop offset="0%" stopColor="#fbbf24" />
+              <stop offset="100%" stopColor="#f97316" />
+            </linearGradient>
+          </defs>
+
           <circle
             cx={VIEWBOX_SIZE / 2}
             cy={VIEWBOX_SIZE / 2}
             r={RADIUS}
             fill="none"
             strokeWidth={STROKE_WIDTH}
-            className="stroke-slate-800"
+            className="stroke-white/5"
           />
           <circle
             cx={VIEWBOX_SIZE / 2}
             cy={VIEWBOX_SIZE / 2}
             r={RADIUS}
             fill="none"
+            stroke={`url(#${MODE_GRADIENT_ID[mode]})`}
             strokeWidth={STROKE_WIDTH}
             strokeLinecap="round"
             strokeDasharray={CIRCUMFERENCE}
             strokeDashoffset={strokeDashoffset}
-            className={`${MODE_RING_STROKE[mode]} transition-[stroke-dashoffset,stroke] duration-500 ease-linear`}
+            className={`${MODE_RING_GLOW[mode]} transition-[stroke-dashoffset] duration-500 ease-linear`}
           />
         </svg>
 
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-center">
-          <span className="text-xs font-medium uppercase tracking-wide text-slate-400">
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2.5 text-center">
+          <span className="rounded-full border border-white/10 bg-white/5 px-3 py-0.5 text-[11px] font-medium uppercase tracking-[0.18em] text-slate-300">
             {MODE_LABELS[mode]}
           </span>
           <time
             aria-live="off"
-            className="font-mono text-6xl font-semibold tabular-nums tracking-tight text-slate-100 md:text-7xl"
+            className="font-mono text-6xl font-semibold tabular-nums tracking-tighter text-white drop-shadow-[0_0_24px_rgba(99,102,241,0.35)] md:text-7xl"
           >
             {formattedTime}
           </time>
-          <div className="flex items-center gap-1.5 text-xs uppercase tracking-wider text-slate-400">
+          <div className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-slate-400">
             <span
-              className={`h-2 w-2 rounded-full ${
+              className={`h-2 w-2 rounded-full transition-all duration-300 ${
                 isRunning
                   ? `${MODE_DOT_COLOR[mode]} animate-pulse`
                   : 'bg-slate-600'
@@ -118,25 +158,27 @@ export function Timer({
       </div>
 
       <div
-        className="flex flex-col items-center gap-2"
+        className="flex flex-col items-center gap-2.5"
         role="group"
         aria-label={`Cycle progress: ${filledDots} of ${FOCUS_SESSIONS_PER_CYCLE} focus sessions completed`}
       >
-        <div className="flex items-center gap-2.5" data-testid="cycle-dots">
+        <div className="flex items-center gap-2" data-testid="cycle-dots">
           {Array.from({ length: FOCUS_SESSIONS_PER_CYCLE }, (_, index) => {
             const isFilled = index < filledDots;
             return (
               <span
                 key={index}
                 data-filled={isFilled ? 'true' : 'false'}
-                className={`h-2.5 w-2.5 rounded-full transition-colors duration-300 ${
-                  isFilled ? 'bg-indigo-500' : 'bg-slate-800 ring-1 ring-slate-700'
+                className={`h-2 rounded-full transition-all duration-300 ${
+                  isFilled
+                    ? 'w-7 bg-gradient-to-r from-indigo-500 to-violet-500 shadow-[0_0_12px_rgba(99,102,241,0.65)]'
+                    : 'w-4 bg-white/10 ring-1 ring-white/10'
                 }`}
               />
             );
           })}
         </div>
-        <p className="text-xs text-slate-400">
+        <p className="text-xs font-medium text-slate-400">
           {sessionsRemaining === 0
             ? 'Cycle complete — enjoy your long break'
             : `Long break after ${sessionsRemaining} more focus ${
@@ -149,21 +191,21 @@ export function Timer({
         <button
           type="button"
           onClick={isRunning ? onPause : onStart}
-          className="rounded-full bg-indigo-500 px-8 py-3 font-medium text-white transition-colors hover:bg-indigo-400 active:bg-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+          className="rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 px-8 py-3 font-medium text-white shadow-lg shadow-indigo-500/25 transition-all duration-200 hover:from-indigo-400 hover:to-violet-400 hover:shadow-indigo-500/40 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
         >
           {isRunning ? 'Pause' : 'Start'}
         </button>
         <button
           type="button"
           onClick={onReset}
-          className="rounded-full bg-slate-800 px-5 py-3 font-medium text-slate-100 transition-colors hover:bg-slate-700 active:bg-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+          className="rounded-full border border-white/10 bg-white/5 px-5 py-3 font-medium text-slate-200 backdrop-blur-md transition-all duration-200 hover:border-white/20 hover:bg-white/10 hover:text-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
         >
           Reset
         </button>
         <button
           type="button"
           onClick={onSkip}
-          className="rounded-full bg-slate-800 px-5 py-3 font-medium text-slate-100 transition-colors hover:bg-slate-700 active:bg-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+          className="rounded-full border border-white/10 bg-white/5 px-5 py-3 font-medium text-slate-200 backdrop-blur-md transition-all duration-200 hover:border-white/20 hover:bg-white/10 hover:text-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
         >
           Skip
         </button>

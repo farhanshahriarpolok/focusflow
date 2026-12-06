@@ -5,10 +5,10 @@ export type WeeklyChartProps = {
 };
 
 const MAX_BAR_HEIGHT = 120;
-const TOP_PADDING = 22;
-const BOTTOM_PADDING = 24;
+const TOP_PADDING = 24;
+const BOTTOM_PADDING = 26;
 const SLOT_WIDTH = 48;
-const BAR_WIDTH = 28;
+const BAR_WIDTH = 26;
 const SVG_HEIGHT = TOP_PADDING + MAX_BAR_HEIGHT + BOTTOM_PADDING;
 
 function getShortDayName(dateStr: string): string {
@@ -29,11 +29,11 @@ export function WeeklyChart({ weeklyData }: WeeklyChartProps) {
     return (
       <section
         aria-label="Weekly focus chart"
-        className="mx-auto w-full max-w-md pt-6"
+        className="mx-auto w-full max-w-md pt-2"
         data-testid="weekly-chart"
       >
         <p
-          className="rounded-xl border border-slate-800 bg-slate-900/60 px-4 py-8 text-center text-sm text-slate-400"
+          className="rounded-2xl border border-slate-800/80 bg-slate-900/50 px-6 py-10 text-center text-sm text-slate-400 shadow-xl backdrop-blur-md"
           data-testid="weekly-chart-empty"
         >
           No sessions yet — start focusing!
@@ -49,25 +49,43 @@ export function WeeklyChart({ weeklyData }: WeeklyChartProps) {
   return (
     <section
       aria-label="Weekly focus chart"
-      className="mx-auto w-full max-w-md pt-6"
+      className="mx-auto w-full max-w-md pt-2"
       data-testid="weekly-chart"
     >
-      <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
-        <p className="mb-3 text-center text-xs uppercase tracking-wider text-slate-400">
-          Last 7 Days (minutes)
-        </p>
+      <div className="rounded-2xl border border-slate-800/80 bg-slate-900/50 p-5 shadow-xl backdrop-blur-md">
+        <div className="mb-4 flex items-center justify-between">
+          <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
+            Last 7 Days
+          </p>
+          <span className="text-[11px] font-medium text-slate-500">
+            Focus minutes
+          </span>
+        </div>
         <svg
           viewBox={`0 0 ${svgWidth} ${SVG_HEIGHT}`}
-          className="h-auto w-full"
+          className="h-auto w-full overflow-visible"
           role="img"
           aria-label="Bar chart showing focus minutes over the last 7 days"
         >
+          <defs>
+            <linearGradient
+              id="weekly-bar-today"
+              x1="0%"
+              y1="0%"
+              x2="0%"
+              y2="100%"
+            >
+              <stop offset="0%" stopColor="#8b5cf6" />
+              <stop offset="100%" stopColor="#6366f1" />
+            </linearGradient>
+          </defs>
+
           <line
             x1={4}
             y1={baselineY}
             x2={svgWidth - 4}
             y2={baselineY}
-            className="stroke-slate-800"
+            className="stroke-white/10"
             strokeWidth={1}
           />
           {weeklyData.map((point, index) => {
@@ -92,23 +110,24 @@ export function WeeklyChart({ weeklyData }: WeeklyChartProps) {
                   y={y}
                   width={BAR_WIDTH}
                   height={barHeight}
-                  rx={6}
+                  rx={4}
                   data-testid="weekly-bar"
                   data-today={isToday ? 'true' : 'false'}
                   data-minutes={point.minutes}
+                  fill={isToday ? 'url(#weekly-bar-today)' : undefined}
                   className={`transition-all duration-300 ${
-                    isToday ? 'fill-indigo-500' : 'fill-slate-700'
+                    isToday
+                      ? 'drop-shadow-[0_0_10px_rgba(99,102,241,0.55)]'
+                      : 'fill-slate-800'
                   }`}
                 />
                 {point.minutes > 0 && (
                   <text
                     x={centerX}
-                    y={y - 6}
+                    y={y - 7}
                     textAnchor="middle"
-                    className={`text-[11px] tabular-nums ${
-                      isToday
-                        ? 'fill-indigo-300 font-medium'
-                        : 'fill-slate-400'
+                    className={`text-[11px] font-medium tabular-nums ${
+                      isToday ? 'fill-indigo-300' : 'fill-slate-400'
                     }`}
                   >
                     {point.minutes}m
@@ -116,12 +135,10 @@ export function WeeklyChart({ weeklyData }: WeeklyChartProps) {
                 )}
                 <text
                   x={centerX}
-                  y={baselineY + 18}
+                  y={baselineY + 19}
                   textAnchor="middle"
-                  className={`text-xs ${
-                    isToday
-                      ? 'fill-slate-100 font-semibold'
-                      : 'fill-slate-400'
+                  className={`text-xs font-medium ${
+                    isToday ? 'fill-slate-200' : 'fill-slate-500'
                   }`}
                 >
                   {dayLabel}

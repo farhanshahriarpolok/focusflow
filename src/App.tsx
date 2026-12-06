@@ -99,21 +99,28 @@ export default function App() {
   }, [isRunning, pause, start]);
 
   return (
-    <main className="relative flex min-h-screen flex-col items-center justify-center gap-8 p-6">
+    <main className="relative mx-auto flex min-h-screen max-w-4xl flex-col items-center gap-10 px-6 pb-24 pt-12">
       {toastMessage && (
         <div
           role="status"
           aria-live="polite"
           data-testid="completion-toast"
-          className="fixed left-1/2 top-4 z-50 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-full border border-indigo-500/40 bg-slate-900/95 px-5 py-2.5 text-center text-sm font-medium text-slate-100 shadow-lg shadow-indigo-950/50 backdrop-blur"
+          className="fixed left-1/2 top-5 z-50 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 animate-slide-down rounded-full border border-white/10 bg-slate-800/80 px-5 py-2.5 text-center text-sm font-medium text-slate-100 shadow-2xl shadow-indigo-950/60 backdrop-blur-md"
         >
           {toastMessage}
         </div>
       )}
 
-      <h1 className="text-sm uppercase tracking-widest text-slate-400">
-        FocusFlow
-      </h1>
+      <header className="flex items-center gap-2">
+        <span
+          className="h-2 w-2 rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 shadow-[0_0_10px_rgba(99,102,241,0.85)]"
+          aria-hidden="true"
+        />
+        <h1 className="bg-gradient-to-r from-slate-100 to-slate-400 bg-clip-text text-sm font-semibold uppercase tracking-[0.22em] text-transparent">
+          FocusFlow
+        </h1>
+      </header>
+
       <Timer
         mode={mode}
         secondsLeft={secondsLeft}
@@ -126,11 +133,13 @@ export default function App() {
         onSkip={skip}
         totalSeconds={MODE_DURATIONS[mode]}
       />
-      <div className="mt-8 flex w-full max-w-sm flex-col gap-6">
+
+      <div className="mt-2 flex w-full max-w-md flex-col gap-4">
         <StatsBar todayFocusCount={todayFocusCount} streak={streak} />
         <WeeklyChart weeklyData={weeklyData} />
       </div>
-      <footer className="mt-8 pb-2 text-center text-xs text-slate-500">
+
+      <footer className="mt-auto pt-6 text-center text-sm text-slate-500">
         Built with FocusFlow ·{' '}
         <a
           href="https://github.com/farhanshahriarpolok/focusflow"
